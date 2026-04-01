@@ -1,0 +1,101 @@
+# /usr/local/bin/docker-compose -f /docs/dev-ops/environment/environment-docker-compose-2.4.yml up -d
+version: '3.8'
+# docker-compose -f docker-compose-app.yml up -d
+# 你需要修改system为你自身系统的仓库名
+services:
+  # 部署前端项目
+  ai-agent-station-front:
+    image: registry.cn-hangzhou.aliyuncs.com/xfg-studio/nginx:latest
+    container_name: ai-agent-station-front
+    restart: always
+    ports:
+      - '80:80'
+    volumes:
+      - ./nginx/html:/usr/share/nginx/html
+    privileged: true
+
+  mcp-server-csdn-app:
+    #    image: fuzhengwei/mcp-server-csdn-app:1.1
+    image: registry.cn-hangzhou.aliyuncs.com/fuzhengwei/mcp-server-csdn-app:1.1
+    container_name: mcp-server-csdn-app
+    restart: always
+    ports:
+      - "8101:8101"
+    volumes:
+      - ./log:/data/log
+    environment:
+      - TZ=PRC
+      - SERVER_PORT=8101
+      - CSDN_API_CATEGORIES=Java场景面试宝典
+      - CSDN_API_COOKIE=UN=m0_73785037; uuid_tt_dd=10_20320835240-1734847413696-673009; p_uid=U010000; Hm_ct_6bcd52f51e9b3dce32bec4a3997715ac=6525*1*10_20320835240-1734847413696-673009!5744*1*m0_73785037; fid=20_60100989168-1757814934738-644097; c_dl_prid=1757903810637_969328; c_dl_rid=1760243813191_817873; c_dl_fref=https://blog.csdn.net/Rockandrollman/article/details/152652547; c_dl_fpage=/; c_dl_um=distribute.pc_relevant.none-task-blog-2%7Edefault%7EBLOGTAG%7Edefault-15-152652547-blog-148194312.235%5Ev43%5Epc_blog_bottom_relevance_base9; c_ins_fpage=/index.html; c_ins_um=-; ins_first_time=1762822360021; c_ins_prid=1762822359156_213159; c_ins_rid=1762822397347_416401; c_ins_fref=https://blog.csdn.net/qq_66345100/article/details/131986713; csdn_newcert_m0_73785037=1; __eoi=ID=7c313c55ccd7d3fd:T=1755054118:RT=1764836690:S=AA-AfjbQZZm1c-VoNmMuej0IHvym; loginbox_strategy=%7B%22taskId%22%3A317%2C%22abCheckTime%22%3A1766465210881%2C%22version%22%3A%22ExpA%22%2C%22nickName%22%3A%22unks%22%2C%22blog-threeH-dialog-expa%22%3A1766465687467%7D; UserName=m0_73785037; UserInfo=3f86645955ff410d9f6f0cd3b860fa4b; UserToken=3f86645955ff410d9f6f0cd3b860fa4b; UserNick=unks; AU=48F; BT=1766468914022; tfstk=gUWSLPNpc405GkZ8J4rql_jGtTpCPoyZADtdjMHrvLpRvpsdxe8yTe5XRMQ9TBIUqHQfva_yT9sndHId-uYUqSSlqpvL7PJQQgjo6lTvjTMKMnIDXeHLgQEnRZ2g7Pya3koYaB4N46j-MiKHk3Kp23EXDHYx90QpyI3vfhvpJwQpDIK9b3LpvepvkExppeQpposvoH9pJwpLciHXtrt0NUI7b86SKMkkqgLjpvB8KQTssEKD0ttvNFdvlvK5h3OWWgBTUPjDDtWX_IoU1KIGgaKXC-lJBi1d51Q3_jv5v_QHGa4mGE5AEMLpgDH1cZsdyQ1bXbxf0TsC9IZ8ei9WPCWfkDhWF6QldQfSxljveZfMSQF0on6PQBTMGqUR0iTJ16_zovLP1iQX_tuqQpbc9wKCk4sy2A8_nCGIcCDBcFrbcXcHzvbYYwnw9KdJmnWacogStQKDcFrbcXcHwnx2_oZjPXf..; dc_session_id=10_1767248780183.983980; dc_sid=b32ee8dd57bfcdc699da8a05fbc89126; c_segment=1; c-sidebar-collapse=0; c_ab_test=1; Hm_lvt_6bcd52f51e9b3dce32bec4a3997715ac=1764832535,1764834055,1766387133,1767422907; HMACCOUNT=B06A62060E5741F2; creative_btn_mp=3; SESSION=208477ac-1c15-493d-bd63-626545c6f516; c_first_ref=wx.zsxq.com; c_first_page=https%3A//editor.csdn.net/md/; c_dsid=11_1767423948971.264998; _clck=153eqn2%5E2%5Eg2e%5E0%5E1551; _clsk=ndvzt0%5E1767424490013%5E1%5E0%5Ez.clarity.ms%2Fcollect; c_pref=https%3A//mp.csdn.net/; c_ref=https%3A//editor.csdn.net/; c_page_id=default; log_Id_pv=29; Hm_lpvt_6bcd52f51e9b3dce32bec4a3997715ac=1767424508; log_Id_view=403; log_Id_click=39; dc_tos=t8a1hr
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - my-network
+
+  mcp-server-weixin-app:
+    #    image: fuzhengwei/mcp-server-weixin-app:1.1
+    image: registry.cn-hangzhou.aliyuncs.com/fuzhengwei/mcp-server-weixin-app:1.1
+    container_name: mcp-server-weixin-app
+    restart: always
+    ports:
+      - "8102:8102"
+    volumes:
+      - ./log:/data/log
+    environment:
+      - TZ=PRC
+      - SERVER_PORT=8102
+      - WEIXIN_API_ORIGINAL_ID=gh_18a1c943060f
+      - WEIXIN_API_APP_ID=wxe8ae3c59d8eb96df
+      - WEIXIN_API_APP_SECRET=3052fb2390bd5aecf1ae6fce78df2e89
+      - WEIXIN_API_TEMPLATE_ID=mkipspBFoQAkltfLXi9nRjjGGJ6-eELi2XzBnO3rGWw
+      - WEIXIN_API_TOUSER=obkKV2GmLOZ1R02XtavRlYoVMJVc
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - my-network
+
+  # 注意；因为 ai agent 配置了联网能力，需要部署应用后，手动安装 playwright
+  # 进入后端 docker exec -it ai-agent-station-app /bin/bash
+  # 手动安装（1）；npx playwright@1.52.0 install-deps
+  # 手动安装（2）；npx playwright@1.52.0 install
+  ai-agent-station-app:
+#    image: fuzhengwei/ai-agent-station-app:1.0.1
+    image: registry.cn-hangzhou.aliyuncs.com/fuzhengwei/ai-agent-station-app:1.0.1
+    container_name: ai-agent-station-app
+    restart: on-failure
+    ports:
+      - "8091:8091"
+    environment:
+      - TZ=PRC
+      - SERVER_PORT=8091
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=123456
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/ai-agent-station?serverTimezone=UTC&characterEncoding=utf8&autoReconnect=true&serverTimezone=Asia/Shanghai
+      - SPRING_DATASOURCE_DRIVER_CLASS_NAME=com.mysql.cj.jdbc.Driver
+      - SPRING_AI_VECTORSTORE_PGVECTOR_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver
+      - SPRING_AI_VECTORSTORE_PGVECTOR_DATASOURCE_USERNAME=postgres
+      - SPRING_AI_VECTORSTORE_PGVECTOR_DATASOURCE_PASSWORD=123456
+      - SPRING_AI_VECTORSTORE_PGVECTOR_DATASOURCE_URL=jdbc:postgresql://vector_db:5432/ai-rag-knowledge?connectTimeout=120
+      - SPRING_AI_OPENAI_BASE_URL=https://apis.itedus.cn
+      - SPRING_AI_OPENAI_API_KEY=sk-PLLKuE6UKTFqJ0CH32E5C462190e4243800fB96a405c73A0
+    volumes:
+      - ./log:/data/log
+      - ./mcp:/Users/fuzhengwei/Desktop
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - my-network
+
+networks:
+  my-network:
+    driver: bridge
